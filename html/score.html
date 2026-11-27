@@ -1,37 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Torneo Estadísticas</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Torneo Estadísticas - Plack</title>
+
 <style>
-  body { font-family: Arial, sans-serif; padding: 20px; background: transparent; color: rgb(218, 25, 25); }
-  h2 { margin-bottom: 10px; }
-  /* Your original styles for loading text */
-  .loading { margin-top: 20px; font-style: italic; color: #ccc; }
 
-  /* Updated table styles based on your provided CSS */
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    background-image: none !important;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  #score-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .score-header {
+    color: white;
+    background-color: rgba(0, 0, 0, 0.75);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+  }
+
   #table-container {
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  width: 100%;
-}
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    background: transparent;
+  }
 
-#table-container > div {
-  flex: 1; /* let each div grow equally */
-}
+  .table-wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
 
-table.leaderboard-table {
-  width: 100%; /* take full width of container div */
-  table-layout: fixed; /* optional: helps control column sizing */
-}
-
-   
+  .table-holder {
+    flex: 1;
+    min-width: 0;
+  }
 
   table.leaderboard-table {
-  width: 100%;
-}
+    width: 100%;
+    table-layout: fixed;
+    border-spacing: 1px;
+    font-size: 12px;
+  }
 
   thead tr {
     background: #fff;
@@ -40,8 +86,9 @@ table.leaderboard-table {
   thead tr th {
     color: #195699;
     font-weight: 700;
-    padding: 10px;
+    padding: 8px 2px;
     border: none;
+    text-align: center;
   }
 
   tbody tr {
@@ -49,36 +96,47 @@ table.leaderboard-table {
     font-weight: 700;
   }
 
-  tbody tr:nth-child(odd) {
-    background-color: #fff;
-    border: 1px solid #cfcfcf;
+  tbody tr td {
+    padding: 5px 3px;
+    text-align: center;
   }
 
- 
-
-  thead tr th:nth-child(2), tbody tr td:nth-child(2) {
-    width: 40%; /* Jugador column wider */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  tbody tr:nth-child(odd) {
+    background-color: #fff;
   }
 
   tbody tr:nth-child(even) {
     background-color: #f0f0f0;
   }
 
-  /* First column header and first cell background gradient and white text */
+  thead tr th:nth-child(1),
+  tbody tr td:nth-child(1) {
+    width: 13%;
+  }
+
+  thead tr th:nth-child(2),
+  tbody tr td:nth-child(2) {
+    width: 45%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+
   thead tr th.first-header {
-    background: linear-gradient(90deg, #5d9ee5, #2270c7);
+    background: linear-gradient(
+      90deg, #5d9ee5, #2270c7
+    );
     color: #fff;
   }
 
   tbody tr td.first-cell {
-    background: linear-gradient(90deg, #5d9ee5, #2270c7);
+    background: linear-gradient(
+      90deg, #5d9ee5, #2270c7
+    );
     color: #fff;
   }
 
-  /* Rounded corners for first and last headers */
   thead th:first-child {
     border-top-left-radius: 10px;
   }
@@ -87,7 +145,6 @@ table.leaderboard-table {
     border-top-right-radius: 10px;
   }
 
-  /* Rounded corners for last row cells */
   tbody tr:last-child td:first-child {
     border-bottom-left-radius: 10px;
   }
@@ -96,230 +153,355 @@ table.leaderboard-table {
     border-bottom-right-radius: 10px;
   }
 
-  tbody tr td:nth-child(1){
-  text-align: center;
-}
+  .loading {
+    margin-top: 20px;
+    font-style: italic;
+    color: #fff;
+    text-shadow: 1px 1px 3px #000;
+  }
 
-tbody tr td:nth-child(3){
-  text-align: center;
-}
-
-tbody tr td:nth-child(4){
-  text-align: center;
-}
-
-tbody tr td:nth-child(5){
-  text-align: center;
-}
-
-
-#score-container {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  flex-direction: column;
-  text-align: center;
-}
-
-#table-container {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-.table-wrapper {
-  display: flex;
-  flex-direction: row;
-  gap: 20px;
-  justify-content: center;
-  width: 80%;
-}
-
-.table-holder {
-  flex: 1;
-  overflow-x: auto;
-}
-
-table.leaderboard-table {
-  width: 100%;
-  table-layout: auto;
-}
-
-.score-header {
-  color: white;
-  background-color: rgba(0, 0, 0, 0.75);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: bold;
-  text-align: center;
-  max-width: 90%;
-  z-index: 2;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
-}
-
-.score-row {
-  display: flex;
-  justify-content: center;
-  gap: 20px; /* space between the two divs */
-  flex-wrap: wrap; /* allows wrapping on smaller screens */
-  margin-bottom: 20px;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-}
-
+  .error {
+    color: white;
+    background: rgba(150, 0, 0, 0.8);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
 
 </style>
 </head>
+
 <body>
 
-
 <div id="score-container">
-   
-    <div class="score-row">
-        <div id="torneoNombre" class="score-header"></div>
-        <div id="categoriaNombre" class="score-header"></div>
-      </div>
 
-    <div id="table-container">
-    <p class="loading">Cargando datos...</p>
+  <div class="score-row">
+    <div id="torneoNombre" class="score-header">
+      Torneo
     </div>
+
+    <div id="categoriaNombre" class="score-header">
+      Categoría
+    </div>
+  </div>
+
+  <div id="table-container">
+    <p class="loading">Cargando datos...</p>
+  </div>
+
 </div>
 
 <script>
-(() => {
-  // Config & state
-  const token = "670e0e41402dd";
-  const torneosDemo_ant = [459,460,461,462,463,464,465];
-  const torneosDemo = [501,502,503,504,505,506,507];
-  let currentIndex = 0;
-  let isApiCallProcess = false;
 
-  const torneoNombreElem = document.getElementById("torneoNombre");
-  const categoriaNombreElem = document.getElementById("categoriaNombre");
-  const tableContainer = document.getElementById("table-container");
+(() => {
+
+  // ==========================================
+  // CONFIGURATION
+  // ==========================================
+
+  const token = "YOUR_VALID_TOKEN";
+
+  const torneosDemo = [
+    865,
+    866,
+    867,
+    868,
+    869,
+    879
+  ];
+
+  const rotationTime = 15000;
+
+  const apiUrl =
+    "https://plack.mx/ws/torneo/getEstadisticaTorneoV2";
+
+  let currentIndex = 0;
+
+  const torneoNombreElem =
+    document.getElementById("torneoNombre");
+
+  const categoriaNombreElem =
+    document.getElementById("categoriaNombre");
+
+  const tableContainer =
+    document.getElementById("table-container");
+
+
+  // ==========================================
+  // FETCH TOURNAMENT DATA
+  // ==========================================
 
   async function fetchData(torneoId) {
-    isApiCallProcess = true;
+
     try {
 
-      https://live.plack.mx/matchplayalt/
-      const res = await fetch(`https://plack.mx/ws/torneo/getEstadisticaTorneoV2?token=${token}&torneo_id=${torneoId}`, {
+      const url = new URL(apiUrl);
+
+      url.searchParams.set("token", token);
+      url.searchParams.set("torneo_id", torneoId);
+
+      const res = await fetch(url, {
         method: "GET",
+        cache: "no-store"
       });
-      if (!res.ok) throw new Error("Network response was not ok");
+
+      if (!res.ok) {
+        throw new Error(`HTTP error: ${res.status}`);
+      }
+
       const data = await res.json();
+
+      console.log(`Torneo ${torneoId}:`, data);
+
       return data;
+
     } catch (err) {
-      console.error("Fetch error:", err);
+
+      console.error(
+        `Error fetching tournament ${torneoId}:`,
+        err
+      );
+
       return null;
-    } finally {
-      isApiCallProcess = false;
+
     }
+
   }
 
+
+  // ==========================================
+  // ESCAPE HTML
+  // ==========================================
+
+  function escapeHTML(value) {
+
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]
+    );
+
+  }
+
+
+  // ==========================================
+  // RENDER LEADERBOARD
+  // ==========================================
+
   function renderTable(data) {
+
     if (!data || !data.exito) {
-      tableContainer.innerHTML = "<p>No se pudo cargar la información.</p>";
+
+      tableContainer.innerHTML = `
+        <p class="error">
+          No se pudo cargar la información.
+        </p>
+      `;
+
       torneoNombreElem.textContent = "";
       categoriaNombreElem.textContent = "";
+
       return;
+
     }
 
-    torneoNombreElem.textContent = data.torneo || "";
-    categoriaNombreElem.textContent = data.categoria_nombre || "";
+    torneoNombreElem.textContent =
+      data.torneo || "";
 
-    const fechas = data.fechas_torneo || [];
-    const estadisticas = data.estadistica_fechas_torneo || [];
+    categoriaNombreElem.textContent =
+      data.categoria_nombre || "";
 
-    if (estadisticas.length === 0 || fechas.length === 0) {
-      tableContainer.innerHTML = "<p>No hay datos para mostrar.</p>";
+    const fechas =
+      data.fechas_torneo || [];
+
+    const estadisticas =
+      data.estadistica_fechas_torneo || [];
+
+    if (
+      estadisticas.length === 0 ||
+      fechas.length === 0
+    ) {
+
+      tableContainer.innerHTML = `
+        <p class="loading">
+          No hay datos para mostrar.
+        </p>
+      `;
+
       return;
+
     }
 
-    const headers = ["Lugar", "Jugador", ...fechas.map(f => f.dia)];
+    const headers = [
+      "Lugar",
+      "Jugador",
+      ...fechas.map(f => f.dia)
+    ];
 
-    const buildTableHTML = (players) => {
+
+    // ========================================
+    // BUILD INDIVIDUAL TABLE
+    // ========================================
+
+    function buildTableHTML(players) {
+
       const theadHTML = `
         <thead>
           <tr>
-            ${headers.map((h, i) => `<th class="${i === 2  ? "first-header" : ""}">${h}</th>`).join("")}
+
+            ${headers.map((header, i) => `
+              <th class="${i === 2 ? "first-header" : ""}">
+                ${escapeHTML(header)}
+              </th>
+            `).join("")}
+
           </tr>
         </thead>
       `;
 
-      const rowsHTML = players
-        .map(player => {
-          const resultadosCells = fechas.map((_, i) => {
-            const hcp = player.resultados && player.resultados[i] ? player.resultados[i].hcp : "-";
-            // Apply "first-cell" class ONLY to first dynamic column (index 0 of fechas)
-            const className = i === 0 ? "first-cell" : "";
-            return `<td class="${className}">${hcp}</td>`;
-          }).join("");
+      const rowsHTML = players.map(player => {
+
+        const resultadosCells = fechas.map((_, i) => {
+
+          const hcp =
+            player.resultados?.[i]?.hcp ?? "-";
+
+          const className =
+            i === 0 ? "first-cell" : "";
 
           return `
-            <tr>
-              <td>${player.lugar}</td>
-              <td>${player.nombre}</td>
-              ${resultadosCells}
-            </tr>
+            <td class="${className}">
+              ${escapeHTML(hcp)}
+            </td>
           `;
-        })
-        .join("");
+
+        }).join("");
+
+        return `
+          <tr>
+
+            <td>
+              ${escapeHTML(player.lugar)}
+            </td>
+
+            <td title="${escapeHTML(player.nombre)}">
+              ${escapeHTML(player.nombre)}
+            </td>
+
+            ${resultadosCells}
+
+          </tr>
+        `;
+
+      }).join("");
 
       return `
-       
         <table class="leaderboard-table">
+
           ${theadHTML}
+
           <tbody>
             ${rowsHTML}
           </tbody>
+
         </table>
-         
       `;
-    };
 
-    // Split players into two halves
-    const half = Math.ceil(estadisticas.length / 2);
-    const firstHalf = estadisticas.slice(0, half);
-    const secondHalf = estadisticas.slice(half);
+    }
 
-    // Render two tables side by side
+
+    // ========================================
+    // SPLIT PLAYERS INTO TWO TABLES
+    // ========================================
+
+    const half = Math.ceil(
+      estadisticas.length / 2
+    );
+
+    const firstHalf =
+      estadisticas.slice(0, half);
+
+    const secondHalf =
+      estadisticas.slice(half);
+
     tableContainer.innerHTML = `
-    <div id="table-container" style="width: 80%; display: flex; justify-content: center;">
 
-     <div class="table-wrapper">
-      <div >${buildTableHTML(firstHalf)}</div>
-      <div >${buildTableHTML(secondHalf)}</div>
-    </div>
-   </div>
+      <div class="table-wrapper">
+
+        <div class="table-holder">
+          ${buildTableHTML(firstHalf)}
+        </div>
+
+        ${secondHalf.length > 0 ? `
+          <div class="table-holder">
+            ${buildTableHTML(secondHalf)}
+          </div>
+        ` : ""}
+
+      </div>
 
     `;
+
   }
 
+
+  // ==========================================
+  // AUTOMATIC TOURNAMENT ROTATION
+  // ==========================================
+
   async function rotateTorneos() {
+
     if (torneosDemo.length === 0) {
-      tableContainer.innerHTML = "<p>No hay torneos configurados.</p>";
+
+      tableContainer.innerHTML = `
+        <p class="error">
+          No hay torneos configurados.
+        </p>
+      `;
+
       return;
+
     }
 
     while (true) {
-      const currentId = torneosDemo[currentIndex];
-      console.log(`Fetching torneo_id: ${currentId}`);
-      const data = await fetchData(currentId);
+
+      const currentId =
+        torneosDemo[currentIndex];
+
+      console.log(
+        `Fetching torneo_id: ${currentId}`
+      );
+
+      const data =
+        await fetchData(currentId);
+
       renderTable(data);
 
-      currentIndex = (currentIndex + 1) % torneosDemo.length;
-      await new Promise(resolve => setTimeout(resolve, 15000));
+      currentIndex =
+        (currentIndex + 1) % torneosDemo.length;
+
+      await new Promise(resolve =>
+        setTimeout(resolve, rotationTime)
+      );
+
     }
+
   }
+
+
+  // ==========================================
+  // START
+  // ==========================================
 
   rotateTorneos();
 
 })();
+
 </script>
 
 </body>
